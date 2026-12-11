@@ -54,3 +54,10 @@ jobs:
       environment: test
       repository: bcgov/quickstart-openshift
       tag: ${{ inputs.tag }}
+
+  schema-spy:
+    name: Schema Spy
+    permissions:
+      contents: write
+      pages: write
+    uses: ./.github/workflows/.schema-spy.yml

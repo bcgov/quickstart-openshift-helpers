@@ -14,13 +14,6 @@ env:
   CLEANUP_LABEL: "app=${{ github.event.repository.name }}-${{ github.event.number }}"
 
 jobs:
-  schema-spy:
-    name: Schema Spy
-    permissions:
-      contents: write
-      pages: write
-    uses: ./.github/workflows/.schema-spy.yml
-        
   validate:
     name: Validate
     permissions:
@@ -167,7 +160,7 @@ jobs:
   # ==========================================================================
   results:
     name: Results
-    needs: [builds, deploys, label-verify, schema-spy, validate]
+    needs: [builds, deploys, label-verify, validate]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 1
