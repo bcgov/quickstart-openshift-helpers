@@ -28,6 +28,9 @@ jobs:
     environment: ${{ matrix.environment }}
 
     steps:
+      - name: Deprecation warning
+        run: echo "::warning::bcgov/quickstart-openshift-helpers is deprecated; migrate to bcgov/actions and bcgov/actions-openshift (see bcgov/actions-openshift#218)."
+
       - name: Login to cluster and uninstall Helm releases
         uses: bcgov/action-oc-runner@09ecfc6141203585ee5fe055a2c6e02b33831971 # v1.7.1
         with:

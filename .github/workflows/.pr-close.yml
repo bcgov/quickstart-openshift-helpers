@@ -74,6 +74,9 @@ jobs:
     outputs:
       packages: ${{ steps.packages.outputs.packages }}
     steps:
+      - name: Deprecation warning
+        run: echo "::warning::bcgov/quickstart-openshift-helpers is deprecated; migrate to bcgov/actions and bcgov/actions-openshift (see bcgov/actions-openshift#218)."
+
       - id: packages
         run: |
           # Convert packages to JSON array for job matrix
@@ -113,6 +116,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
+      - name: Deprecation warning
+        run: echo "::warning::bcgov/quickstart-openshift-helpers is deprecated; migrate to bcgov/actions and bcgov/actions-openshift (see bcgov/actions-openshift#218)."
+
       - name: Helm Cleanup
         env:
           release: ${{ inputs.repository }}-${{ inputs.target }}

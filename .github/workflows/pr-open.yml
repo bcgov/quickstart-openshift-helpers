@@ -34,6 +34,9 @@ jobs:
         package: [backend, frontend, migrations]
     timeout-minutes: 1
     steps:
+      - name: Deprecation warning
+        run: echo "::warning::bcgov/quickstart-openshift-helpers is deprecated; migrate to bcgov/actions and bcgov/actions-openshift (see bcgov/actions-openshift#218)."
+
       - uses: shrink/actions-docker-registry-tag@e6aaef25c595b6e0edd18bf4c7dbfea3abd43299 # v5
         with:
           registry: ghcr.io
