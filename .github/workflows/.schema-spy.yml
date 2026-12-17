@@ -54,6 +54,9 @@ jobs:
           - 5432:5432
     timeout-minutes: 10
     steps:
+      - name: Deprecation warning
+        run: echo "::warning::bcgov/quickstart-openshift-helpers is deprecated; migrate to bcgov/actions and bcgov/actions-openshift (see bcgov/actions-openshift#218)."
+
       - uses: actions/checkout@v7
 
       - name: Flyway

@@ -1,11 +1,11 @@
-# QuickStart OpenShift Helpers (Moving)
+# QuickStart OpenShift Helpers (Deprecated)
 
-> [!IMPORTANT]
-> **This repository is being moved!**
+> [!WARNING]
+> **This repository is deprecated and will be archived once live workflow consumers reach zero.**
 >
-> Development and maintenance of these reusable workflows and scripts are being consolidated in [bcgov/actions-openshift](https://github.com/bcgov/actions-openshift).
+> Do not add `bcgov/quickstart-openshift-helpers` to new projects. Use [bcgov/actions](https://github.com/bcgov/actions) and [bcgov/actions-openshift](https://github.com/bcgov/actions-openshift) instead.
 >
-> This repository will stay available until that transition is finished. Prefer the new paths below; pin a release tag, not `@main`.
+> Development and maintenance of these reusable workflows and scripts have been consolidated in [bcgov/actions-openshift](https://github.com/bcgov/actions-openshift) and [bcgov/actions](https://github.com/bcgov/actions). Prefer the new paths below; pin a release SHA, not `@main`.
 >
 > Composite actions: [`cleanup-pr`](https://github.com/bcgov/actions-openshift/tree/main/cleanup-pr), [`crunchy`](https://github.com/bcgov/actions-openshift/tree/main/crunchy), [`deployer`](https://github.com/bcgov/actions-openshift/tree/main/deployer), [`oc-runner`](https://github.com/bcgov/actions-openshift/tree/main/oc-runner), [`route-tls`](https://github.com/bcgov/actions-openshift/tree/main/route-tls).
 >
