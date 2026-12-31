@@ -54,8 +54,8 @@ jobs:
       oc_namespace: ${{ secrets.oc_namespace }}
       oc_token: ${{ secrets.oc_token }}
     with:
+      directory: charts/test-app
       environment: test
-      repository: bcgov/quickstart-openshift
       tag: ${{ inputs.tag }}
 
   schema-spy:

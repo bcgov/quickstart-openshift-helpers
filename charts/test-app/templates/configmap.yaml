@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-deployer-test
+  labels:
+    deployer-test: {{ .Release.Name }}
+data:
+  repository: {{ .Values.global.repository | quote }}
+  tag: {{ .Values.global.tag | quote }}

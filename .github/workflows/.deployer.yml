@@ -91,7 +91,7 @@ jobs:
       triggered: ${{ steps.deploy.outputs.triggered }}
     steps:
       - name: Deprecation warning
-        run: echo "::warning::bcgov/quickstart-openshift-helpers is deprecated; migrate to bcgov/actions and bcgov/actions-openshift (see bcgov/actions-openshift#218)."
+        run: echo "::warning title=Workflow deprecated::.deployer.yml is deprecated; migrate Helm deploys to bcgov/actions-openshift/deployer-helm (pin a release SHA, not @main). See https://github.com/bcgov/actions-openshift/tree/main/deployer-helm and bcgov/actions-openshift#244."
 
       ### Triggers, tag and release
 
@@ -144,6 +144,86 @@ jobs:
                 helm uninstall ${{ steps.vars.outputs.release }}
             fi
 
+      - name: Deploy Helm chart
+        id: deploy
+        uses: bcgov/action-oc-runner@09ecfc6141203585ee5fe055a2c6e02b33831971 # v1.7.1
+        env:
+          CHART_DIR: ${{ inputs.directory }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          GITHUB_REPO: ${{ github.repository }}
+          IMAGE_TAG: ${{ steps.vars.outputs.tag }}
+          RUN_NUMBER: ${{ github.run_number }}
+          CHART_VERSION: ${{ steps.pr.outputs.pr || steps.vars.outputs.version }}
+          RELEASE: ${{ steps.vars.outputs.release }}
+          EXTRA_PARAMS: ${{ inputs.params }}
+          ATOMIC: ${{ inputs.atomic }}
+          TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+          VALUES_FILE: ${{ inputs.values }}
+        with:
+          oc_namespace: ${{ secrets.oc_namespace }}
+          oc_token: ${{ secrets.oc_token }}
+          oc_server: ${{ inputs.oc_server }}
+          repository: ${{ inputs.repository }}
+          triggers: ${{ inputs.triggers }}
+          commands: |
+            if ! [[ "${TIMEOUT_MINUTES}" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::Invalid timeout-minutes: must be a positive integer"
+              exit 1
+            fi
+            if ! [[ "${REPO_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+              echo "::error::Invalid repository name: ${REPO_NAME}"
+              exit 1
+            fi
+
+            # Package Helm chart
+            cd "${CHART_DIR}" || exit 1
+            sed -i "s/^name:.*/name: ${REPO_NAME}/" Chart.yaml
+            helm package -u . \
+              --app-version="tag-${IMAGE_TAG}_run-${RUN_NUMBER}" \
+              --version="${CHART_VERSION}"
+
+            # Build helm upgrade args without eval or glob expansion
+            upgrade_args=(
+              upgrade
+              --set-string "global.repository=${GITHUB_REPO}"
+              --set-string "global.tag=${IMAGE_TAG}"
+            )
+            if [ -n "${EXTRA_PARAMS}" ]; then
+              extra_args=()
+              args_bin="$(mktemp)"
+              rc=0
+              python3 -c 'import os, shlex, sys; sys.stdout.buffer.write(b"".join(a.encode("utf-8") + b"\0" for a in shlex.split(os.environ["EXTRA_PARAMS"])))' > "${args_bin}" || rc=$?
+              if [ "${rc}" -eq 0 ]; then
+                mapfile -d '' -t extra_args < "${args_bin}"
+              fi
+              rm -f "${args_bin}"
+              if [ "${rc}" -ne 0 ]; then
+                exit "${rc}"
+              fi
+              if [ "${#extra_args[@]}" -gt 0 ]; then
+                upgrade_args+=("${extra_args[@]}")
+              fi
+            fi
+            upgrade_args+=(--install --wait)
+            if [ "${ATOMIC}" = "true" ]; then
+              upgrade_args+=(--atomic)
+            fi
+            upgrade_args+=(
+              "${RELEASE}"
+              --timeout "${TIMEOUT_MINUTES}m"
+              --values "${VALUES_FILE}"
+              "./${REPO_NAME}-${CHART_VERSION}.tgz"
+            )
+
+            # Helm upgrade/rollout
+            helm "${upgrade_args[@]}"
+
+            # Helm release history
+            helm history "${RELEASE}"
+
+            # Completed pod cleanup
+            oc delete po --field-selector=status.phase==Succeeded || true
+
   promote:
     name: Promote Images
     if: inputs.promote_images != '' && inputs.promote_tags != ''
@@ -156,6 +236,9 @@ jobs:
         package: ${{ fromJson(needs.deploy.outputs.packages) }}
     timeout-minutes: 1
     steps:
+      - name: Deprecation warning
+        run: echo "::warning title=Workflow deprecated::Image promotion in .deployer.yml is deprecated; migrate to bcgov/actions/image-tracker (pin a release SHA, not @main). See https://github.com/bcgov/actions/tree/main/image-tracker."
+
       - uses: shrink/actions-docker-registry-tag@e6aaef25c595b6e0edd18bf4c7dbfea3abd43299 # v5
         with:
           registry: ghcr.io
