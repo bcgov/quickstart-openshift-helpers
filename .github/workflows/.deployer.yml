@@ -166,11 +166,11 @@ jobs:
           repository: ${{ inputs.repository }}
           triggers: ${{ inputs.triggers }}
           commands: |
-            if ! [[ "${TIMEOUT_MINUTES}" =~ ^[0-9]+$ ]]; then
-              echo "::error::Invalid timeout-minutes: must be a non-negative integer"
+            if ! [[ "${TIMEOUT_MINUTES}" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::Invalid timeout-minutes: must be a positive integer"
               exit 1
             fi
-            if ! [[ "${REPO_NAME}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            if ! [[ "${REPO_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
               echo "::error::Invalid repository name: ${REPO_NAME}"
               exit 1
             fi
@@ -189,8 +189,10 @@ jobs:
               --set-string "global.tag=${IMAGE_TAG}"
             )
             if [ -n "${EXTRA_PARAMS}" ]; then
+              sanitized_params="${EXTRA_PARAMS//$'\r'/}"
+              sanitized_params="${sanitized_params//$'\n'/ }"
               set -f
-              read -r -a extra_args <<< "${EXTRA_PARAMS//$'\n'/ }"
+              read -r -a extra_args <<< "${sanitized_params}"
               set +f
               if [ "${#extra_args[@]}" -gt 0 ]; then
                 upgrade_args+=("${extra_args[@]}")
