@@ -91,7 +91,7 @@ jobs:
       triggered: ${{ steps.deploy.outputs.triggered }}
     steps:
       - name: Deprecation warning
-        run: echo "::warning::bcgov/quickstart-openshift-helpers is deprecated; migrate to bcgov/actions and bcgov/actions-openshift (see bcgov/actions-openshift#218)."
+        run: echo "::warning title=Workflow deprecated::.deployer.yml is deprecated; migrate Helm deploys to bcgov/actions-openshift/deployer-helm (pin a release SHA, not @main). See https://github.com/bcgov/actions-openshift/tree/main/deployer-helm and bcgov/actions-openshift#244."
 
       ### Triggers, tag and release
 
@@ -236,6 +236,9 @@ jobs:
         package: ${{ fromJson(needs.deploy.outputs.packages) }}
     timeout-minutes: 1
     steps:
+      - name: Deprecation warning
+        run: echo "::warning title=Workflow deprecated::Image promotion in .deployer.yml is deprecated; migrate to bcgov/actions/image-tracker (pin a release SHA, not @main). See https://github.com/bcgov/actions/tree/main/image-tracker."
+
       - uses: shrink/actions-docker-registry-tag@e6aaef25c595b6e0edd18bf4c7dbfea3abd43299 # v5
         with:
           registry: ghcr.io
