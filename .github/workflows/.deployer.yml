@@ -189,11 +189,17 @@ jobs:
               --set-string "global.tag=${IMAGE_TAG}"
             )
             if [ -n "${EXTRA_PARAMS}" ]; then
-              sanitized_params="${EXTRA_PARAMS//$'\r'/}"
-              sanitized_params="${sanitized_params//$'\n'/ }"
-              set -f
-              read -r -a extra_args <<< "${sanitized_params}"
-              set +f
+              extra_args=()
+              args_bin="$(mktemp)"
+              rc=0
+              python3 -c 'import os, shlex, sys; sys.stdout.buffer.write(b"".join(a.encode("utf-8") + b"\0" for a in shlex.split(os.environ["EXTRA_PARAMS"])))' > "${args_bin}" || rc=$?
+              if [ "${rc}" -eq 0 ]; then
+                mapfile -d '' -t extra_args < "${args_bin}"
+              fi
+              rm -f "${args_bin}"
+              if [ "${rc}" -ne 0 ]; then
+                exit "${rc}"
+              fi
               if [ "${#extra_args[@]}" -gt 0 ]; then
                 upgrade_args+=("${extra_args[@]}")
               fi
